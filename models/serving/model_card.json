@@ -2,12 +2,12 @@
   "variant": "student-l6-onnx-int8",
   "model": "student-l6",
   "rule": "fastest student whose INT8 macro-F1 is within 0.02 of the teacher",
-  "macro_f1": 0.6562,
+  "macro_f1": 0.6974,
   "teacher_macro_f1": 0.7084,
-  "size_mb": 61.52,
-  "speedup_1_thread": 11.88,
-  "speedup_all_cores": 13.62,
-  "size_reduction": 15.45,
+  "size_mb": 103.96,
+  "speedup_1_thread": 5.1,
+  "speedup_all_cores": 7.69,
+  "size_reduction": 9.14,
   "teacher_base": "google/muril-base-cased",
   "labels": [
     "negative",
@@ -15,10 +15,10 @@
     "positive"
   ],
   "benchmark_machine": {
-    "cpu": "Intel(R) Xeon(R) 6973P-C",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
     "logical_cores": 4,
     "python": "3.12.16",
-    "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+    "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43",
     "torch": "2.15.0+cpu",
     "onnxruntime": "1.32.0",
     "transformers": "4.57.6"
