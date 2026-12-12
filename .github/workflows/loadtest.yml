@@ -1,0 +1,26 @@
+name: Load test (batching on vs off)
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Train, distil, optimise, benchmark"]
+    types: [completed]
+permissions: { contents: write }
+jobs:
+  loadtest:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with: { context: ., load: true, tags: "tez:ci", cache-from: type=gha }
+      - run: pip install locust
+      - run: python tools/loadtest.py --image tez:ci --users 64 --seconds 60 --cpus 2 | tee -a $GITHUB_STEP_SUMMARY
+      - name: Commit
+        run: |
+          git config user.name "tez-bot"; git config user.email "tez-bot@users.noreply.github.com"
+          git add results/loadtest.json
+          git diff --cached --quiet && exit 0
+          git commit -m "loadtest: batching on vs off"
+          git pull --rebase && git push

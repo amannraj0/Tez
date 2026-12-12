@@ -1,0 +1,9 @@
+# Runtime of the API only: no PyTorch, no transformers
+onnxruntime==1.32.0
+tokenizers==0.22.2
+numpy==2.5.5
+fastapi==0.168.0
+uvicorn[standard]==0.56.0
+pydantic==2.14.4
+prometheus-client==0.26.0
+ftfy==6.3.1

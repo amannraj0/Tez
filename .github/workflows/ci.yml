@@ -1,0 +1,46 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    name: Lint + tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: requirements/train.txt }
+      - run: pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements/train.txt -r requirements/serve.txt pytest ruff httpx
+      - run: ruff check src tests tools
+      - run: PYTHONPATH=src:. pytest -q
+  image:
+    name: Docker image + smoke + short load test
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: test -f models/serving/model.int8.onnx && echo "ok=true" >> $GITHUB_OUTPUT || echo "No production model yet; skipping."
+      - uses: docker/setup-buildx-action@v3
+        if: steps.m.outputs.ok == 'true'
+      - uses: docker/build-push-action@v6
+        if: steps.m.outputs.ok == 'true'
+        with: { context: ., load: true, tags: "tez:ci", cache-from: type=gha, cache-to: "type=gha,mode=max" }
+      - name: Smoke test
+        if: steps.m.outputs.ok == 'true'
+        run: |
+          docker run -d --name t -p 8000:8000 tez:ci
+          for i in $(seq 60); do curl -fs localhost:8000/readyz && break; sleep 1; done
+          curl -fs -X POST localhost:8000/v1/classify -H 'content-type: application/json' -d '{"text":"Yaar ye movie mast thi"}'
+          curl -fs -X POST localhost:8000/v1/classify -H 'content-type: application/json' -d '{"text":"यह फ़ोन बहुत अच्छा है"}'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8000/v1/classify -H 'content-type: application/json' -d '{"text":""}')" = 422
+      - name: Load test (30 s, 32 users)
+        if: steps.m.outputs.ok == 'true'
+        run: |
+          pip install locust
+          locust -f tools/locustfile.py --headless -u 32 -r 32 -t 30s --host http://localhost:8000 --only-summary --csv lt
+          python -c "import csv;r=[x for x in csv.DictReader(open('lt_stats.csv')) if x['Name']=='/v1/classify'][0];print(r);assert int(r['Failure Count'])==0"

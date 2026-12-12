@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: tez
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: TEZ_THREADS
+        value: "1"
