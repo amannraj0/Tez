@@ -66,7 +66,20 @@ def op_counts(path: Path) -> dict[str, int]:
     return dict(Counter(n.op_type for n in onnx.load(str(path), load_external_data=False).graph.node).most_common())
 
 
-def quantize(onnx_in: Path, out: Path) -> Path:
+def ffn_output_nodes(onnx_path: Path) -> list[str]:
+    """The feed-forward output projection of every layer (intermediate 3072 -> hidden 768).
+
+    BERT-style models have a few huge-magnitude outlier activations here; 8-bit quantisation with one
+    scale per tensor crushes everything else towards zero. Our validation study (results/quant_study.json)
+    shows keeping just these MatMuls in FP32 recovers almost all of the accuracy INT8 loses.
+    """
+    import onnx
+
+    return [n.name for n in onnx.load(str(onnx_path), load_external_data=False).graph.node if n.op_type == "MatMul" and "output/dense" in n.name and "attention" not in n.name]
+
+
+def quantize(onnx_in: Path, out: Path, mixed: bool = True) -> Path:
+    """Dynamic INT8. mixed=True keeps the FFN output projections in FP32 (chosen on the validation set)."""
     import onnx
     from onnxruntime.quantization import QuantType, quantize_dynamic
 
@@ -76,7 +89,9 @@ def quantize(onnx_in: Path, out: Path) -> Path:
         str(out),
         weight_type=QuantType.QInt8,
         per_channel=True,
+        reduce_range=mixed,
         op_types_to_quantize=["MatMul", "Attention", "Gather", "EmbedLayerNormalization"],
+        nodes_to_exclude=ffn_output_nodes(onnx_in) if mixed else [],
         extra_options={"DefaultTensorType": onnx.TensorProto.FLOAT},
     )
     return out
@@ -87,8 +102,9 @@ def build_all(model_dir: Path, out_dir: Path) -> dict[str, Path]:
     cfg = AutoModelForSequenceClassification.from_pretrained(model_dir).config
     fp32 = to_onnx(model_dir, out_dir / "model.onnx")
     opt = optimize(fp32, out_dir / "model.opt.onnx", cfg.num_attention_heads, cfg.hidden_size)
-    int8 = quantize(opt, out_dir / "model.int8.onnx")
-    return {"onnx_fp32": fp32, "onnx_opt": opt, "onnx_int8": int8}
+    int8_all = quantize(opt, out_dir / "model.int8-all.onnx", mixed=False)
+    int8 = quantize(opt, out_dir / "model.int8.onnx", mixed=True)
+    return {"onnx_fp32": fp32, "onnx_opt": opt, "onnx_int8_all": int8_all, "onnx_int8": int8}
 
 
 def torch_dynamic_int8(model):

@@ -55,7 +55,8 @@ def test_batch_matches_single(client):
     for t, r in zip(texts, b, strict=True):
         s = client.post("/v1/classify", json={"text": t}).json()
         assert s["label"] == r["label"]
-        assert abs(s["scores"]["positive"] - r["scores"]["positive"]) < 1e-3
+        # dynamic INT8 quantises activations per batch, so scores can move slightly with batch-mates
+        assert abs(s["scores"]["positive"] - r["scores"]["positive"]) < 0.05
 
 
 def test_explain(client):

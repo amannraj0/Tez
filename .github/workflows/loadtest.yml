@@ -2,7 +2,7 @@ name: Load test (batching on vs off)
 on:
   workflow_dispatch:
   workflow_run:
-    workflows: ["Train, distil, optimise, benchmark"]
+    workflows: ["Train, distil, optimise, benchmark", "Re-optimise and benchmark (reuse trained models)"]
     types: [completed]
 permissions: { contents: write }
 jobs:

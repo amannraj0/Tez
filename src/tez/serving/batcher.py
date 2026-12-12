@@ -54,7 +54,11 @@ class MicroBatcher:
         while True:
             first = await self.queue.get()
             items = [first]
-            deadline = first.enqueued + self.max_wait
+            # everything that queued up while the previous batch was running goes in now
+            while len(items) < self.max_batch and not self.queue.empty():
+                items.append(self.queue.get_nowait())
+            # then wait a little for more, measured from when this batch started forming
+            deadline = time.perf_counter() + self.max_wait
             while len(items) < self.max_batch:
                 remaining = deadline - time.perf_counter()
                 if remaining <= 0:

@@ -66,7 +66,22 @@ def stage_optimize(limit: int | None, n: int, warmup: int) -> None:
             "kind": "onnx",
             "path": str(onnx_dirs["teacher-full"]["onnx_opt"]),
         },
-        {"name": "teacher-onnx-int8", "label": "Teacher, ONNX INT8", "stage": "int8", "model": "teacher-full", "kind": "onnx", "path": str(onnx_dirs["teacher-full"]["onnx_int8"])},
+        {
+            "name": "teacher-onnx-int8-all",
+            "label": "Teacher, ONNX INT8 (every layer)",
+            "stage": "int8",
+            "model": "teacher-full",
+            "kind": "onnx",
+            "path": str(onnx_dirs["teacher-full"]["onnx_int8_all"]),
+        },
+        {
+            "name": "teacher-onnx-int8",
+            "label": "Teacher, ONNX INT8 (FFN outputs FP32)",
+            "stage": "int8",
+            "model": "teacher-full",
+            "kind": "onnx",
+            "path": str(onnx_dirs["teacher-full"]["onnx_int8"]),
+        },
     ]
     for s in students:
         k = s.name.replace("student-", "")
@@ -95,14 +110,30 @@ def stage_optimize(limit: int | None, n: int, warmup: int) -> None:
                 "path": str(ARTIFACTS / name),
             },
             {"name": f"{name}-onnx", "label": f"Student {k}, ONNX Runtime FP32 (fused)", "stage": "onnx", "model": name, "kind": "onnx", "path": str(files["onnx_opt"])},
-            {"name": f"{name}-onnx-int8", "label": f"Student {k}, ONNX INT8", "stage": "int8", "model": name, "kind": "onnx", "path": str(files["onnx_int8"]), "save_probs": True},
+            {
+                "name": f"{name}-onnx-int8-all",
+                "label": f"Student {k}, ONNX INT8 (every layer)",
+                "stage": "int8",
+                "model": name,
+                "kind": "onnx",
+                "path": str(files["onnx_int8_all"]),
+            },
+            {
+                "name": f"{name}-onnx-int8",
+                "label": f"Student {k}, ONNX INT8 (FFN outputs FP32)",
+                "stage": "int8",
+                "model": name,
+                "kind": "onnx",
+                "path": str(files["onnx_int8"]),
+                "save_probs": True,
+            },
         ]
     bench = run_benchmark(variants, RESULTS_DIR / "benchmark.json", warmup=warmup, n=n, limit=limit)
 
     # pick the production model
     by = {v["name"]: v for v in bench["variants"]}
     t_f1 = by["teacher"]["quality"]["macro_f1"]
-    candidates = [v for v in bench["variants"] if v["name"].startswith("student") and v["name"].endswith("onnx-int8")]
+    candidates = [v for v in bench["variants"] if v["name"].startswith("student") and v["name"].endswith("onnx-int8")]  # mixed-precision INT8
     ok = [v for v in candidates if v["quality"]["macro_f1"] >= t_f1 - MAX_F1_DROP] or sorted(candidates, key=lambda v: -v["quality"]["macro_f1"])[:1]
     prod = min(ok, key=lambda v: v["latency_1_thread"]["p50_ms"])
     prod_model = prod["model"]
@@ -140,6 +171,7 @@ def stage_optimize(limit: int | None, n: int, warmup: int) -> None:
             "size_reduction": prod["size_vs_first"],
             "teacher_base": TEACHER_BASE,
         },
+        "quant_study": _metrics(RESULTS_DIR / "quant_study.json"),
         "onnx_ops": {name: {k: export.op_counts(p) for k, p in files.items()} for name, files in onnx_dirs.items() if name == prod_model},
     }
     save_json(RESULTS_DIR / "summary.json", summary)

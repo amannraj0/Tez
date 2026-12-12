@@ -78,14 +78,16 @@ def quality(pred, rows: list[dict], batch: int = 64) -> tuple[dict, np.ndarray]:
     return metrics(labels_of(rows), probs.argmax(-1).tolist()), probs
 
 
-def latency(pred, texts: list[str], warmup: int, n: int) -> dict:
+def latency(pred, texts: list[str], warmup: int, n: int, singles: dict | None = None) -> dict:
     for t in texts[:warmup]:
         pred.predict([t])
     times = []
     for t in texts[warmup : warmup + n]:
         s = time.perf_counter()
-        pred.predict([t])
+        p = pred.predict([t])
         times.append((time.perf_counter() - s) * 1000)
+        if singles is not None:
+            singles[t] = p[0]
     a = np.array(times)
     return {
         "p50_ms": round(float(np.percentile(a, 50)), 3),
@@ -124,7 +126,16 @@ def run(variants: list[dict], out: Path, warmup: int = 30, n: int = 300, threads
         entry["size_mb"] = torch_size_mb(pred.model) if spec.get("int8") else dir_size_mb(Path(spec.get("size_path", spec["path"])))
         q, probs = quality(pred, rows)
         entry["quality"] = q
-        entry["latency_all_cores"] = latency(pred, sample, warmup, n)
+        singles: dict = {}
+        entry["latency_all_cores"] = latency(pred, sample, warmup, n, singles)
+        # dynamic INT8 computes activation scales per batch, so a sentence's score can shift a little
+        # with its batch-mates: measure how often the LABEL changes (alone vs. inside a batch of 64)
+        idx = {r["text"]: i for i, r in enumerate(rows)}
+        common = [t for t in singles if t in idx]
+        if common:
+            same = [int(np.argmax(singles[t])) == int(np.argmax(probs[idx[t]])) for t in common]
+            diff = [float(np.abs(singles[t] - probs[idx[t]]).max()) for t in common]
+            entry["batch_consistency"] = {"label_agreement": round(float(np.mean(same)), 4), "max_abs_prob_diff": round(float(np.max(diff)), 4), "n": len(common)}
         entry["throughput_all_cores"] = throughput(pred, tp_texts)
         del pred
         gc.collect()
