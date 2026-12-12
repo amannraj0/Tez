@@ -76,6 +76,11 @@ def _load_json(p: Path):
         return None
 
 
+def _score(pred, texts: list[str]):
+    fn = getattr(pred, "predict_bucketed", None)
+    return fn(texts) if fn else pred.predict(texts)
+
+
 def create_app(model_dir: Path | None = None, max_batch: int | None = None, max_wait_ms: float | None = None) -> FastAPI:
     model_dir = Path(model_dir or os.environ.get("TEZ_MODEL_DIR", SERVING_DIR))
     max_batch = max_batch if max_batch is not None else int(os.environ.get("TEZ_MAX_BATCH", "32"))
@@ -104,7 +109,7 @@ def create_app(model_dir: Path | None = None, max_batch: int | None = None, max_
         st["loadtest"] = _load_json(RESULTS_DIR / "loadtest.json")
         st["started"] = time.time()
         pred.predict(["warm up", "गर्म"])  # first call allocates; keep it off the request path
-        st["batcher"] = MicroBatcher(lambda texts: pred.predict([clean(t) or t for t in texts]), max_batch, max_wait_ms, on_batch)
+        st["batcher"] = MicroBatcher(lambda texts: _score(pred, [clean(t) or t for t in texts]), max_batch, max_wait_ms, on_batch)
         st["batcher"].start()
         yield
         await st["batcher"].stop()
@@ -151,7 +156,7 @@ def create_app(model_dir: Path | None = None, max_batch: int | None = None, max_
     @app.post("/v1/classify/batch", tags=["sentiment"])
     async def classify_batch(body: BatchIn):
         t0 = time.perf_counter()
-        probs = st["pred"].predict([clean(t) or t for t in body.texts])
+        probs = _score(st["pred"], [clean(t) or t for t in body.texts])
         ms = (time.perf_counter() - t0) * 1000
         m_lat.labels("batch").observe(ms / 1000)
         for p in probs:
