@@ -1,0 +1,25 @@
+name: Prepare data
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [src/tez/data.py, src/tez/text.py]
+permissions: { contents: write }
+concurrency: { group: data, cancel-in-progress: false }
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install ftfy==6.3.1
+      - name: Download, verify, clean and split
+        run: PYTHONPATH=src python -m tez.data | tee -a $GITHUB_STEP_SUMMARY
+      - name: Commit processed data
+        run: |
+          git config user.name "tez-bot"; git config user.email "tez-bot@users.noreply.github.com"
+          git add data/processed
+          git diff --cached --quiet && exit 0
+          git commit -m "data: processed SentiMix + IndicSentiment splits"
+          git push
