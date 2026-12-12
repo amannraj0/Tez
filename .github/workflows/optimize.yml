@@ -1,0 +1,37 @@
+name: Re-optimise and benchmark (reuse trained models)
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { description: "Pipeline run whose trained models to use", required: true }
+permissions: { contents: write, actions: read }
+concurrency: { group: pipeline, cancel-in-progress: false }
+env: { PYTHONPATH: src, TEZ_ARTIFACTS: artifacts }
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: requirements/train.txt }
+      - run: pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements/train.txt
+      - uses: actions/download-artifact@v4
+        with: { path: artifacts, run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}" }
+      - run: ls artifacts && python -m tez.pipeline optimize
+      - name: Summary
+        run: |
+          python - <<'PY' >> $GITHUB_STEP_SUMMARY
+          import json
+          s = json.load(open("results/summary.json"))
+          print("| variant | macro-F1 | size MB | p50 ms | p99 ms | speed-up |\n|---|---:|---:|---:|---:|---:|")
+          for v in s["benchmark"]["variants"]:
+              l = v["latency_1_thread"]
+              print(f"| {v['label']} | {v['quality']['macro_f1']:.4f} | {v['size_mb']} | {l['p50_ms']} | {l['p99_ms']} | {v['speedup_vs_first_1_thread']}x |")
+          print("\nProduction:", s["production"])
+          PY
+      - name: Commit results and the production model
+        run: |
+          git config user.name "tez-bot"; git config user.email "tez-bot@users.noreply.github.com"
+          git pull --rebase --autostash || true
+          git add results models/serving; git diff --cached --quiet && exit 0
+          git commit -m "re-optimise: results and production model ($(date -u +%F))"; git push

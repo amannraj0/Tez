@@ -1,0 +1,39 @@
+name: Quantisation study (validation set)
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { description: "Pipeline run whose trained models to use", required: true }
+permissions: { contents: write, actions: read }
+env: { PYTHONPATH: src, TEZ_ARTIFACTS: artifacts }
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: requirements/train.txt }
+      - run: pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements/train.txt
+      - uses: actions/download-artifact@v4
+        with: { pattern: "student-l*", path: artifacts, run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}" }
+      - name: Export to ONNX
+        run: |
+          for m in student-l4 student-l6; do python -m tez.export artifacts/$m artifacts/$m-onnx; done
+      - run: python -m tez.quant_study artifacts/student-l4-onnx artifacts/student-l6-onnx
+      - name: Summary
+        run: |
+          python - <<'PY' >> $GITHUB_STEP_SUMMARY
+          import json
+          r = json.load(open("results/quant_study.json"))
+          for m, res in r["models"].items():
+              print(f"### {m} (validation, {r['rows']} rows)\n\n| config | macro-F1 | p50 ms (1 thread) | MB |\n|---|---:|---:|---:|")
+              for k, v in res.items():
+                  if isinstance(v, dict) and "macro_f1" in v:
+                      print(f"| {k} | {v['macro_f1']:.4f} | {v['p50_ms_1_thread']} | {v['size_mb']} |")
+              print()
+          PY
+      - name: Commit
+        run: |
+          git config user.name "tez-bot"; git config user.email "tez-bot@users.noreply.github.com"
+          git add results/quant_study.json; git diff --cached --quiet && exit 0
+          git commit -m "quant study: INT8 settings on the validation set"; git pull --rebase && git push
