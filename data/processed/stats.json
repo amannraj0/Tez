@@ -15,54 +15,54 @@
   },
   "splits": {
     "train": {
-      "rows": 14703,
+      "rows": 14657,
       "labels": {
-        "positive": 4991,
-        "neutral": 5237,
-        "negative": 4475
+        "negative": 4470,
+        "positive": 4978,
+        "neutral": 5209
       },
       "sources": {
-        "sentimix": 13898,
+        "sentimix": 13852,
         "indicsentiment": 805
       },
       "scripts": {
-        "latin": 13880,
+        "latin": 13832,
         "devanagari": 805,
-        "mixed": 18
+        "mixed": 20
       }
     },
     "val": {
-      "rows": 3119,
+      "rows": 3104,
       "labels": {
-        "positive": 1056,
-        "neutral": 1108,
-        "negative": 955
+        "positive": 1053,
+        "negative": 953,
+        "neutral": 1098
       },
       "sources": {
-        "sentimix": 2946,
+        "sentimix": 2931,
         "indicsentiment": 173
       },
       "scripts": {
-        "latin": 2943,
+        "latin": 2928,
         "devanagari": 173,
         "mixed": 3
       }
     },
     "test": {
-      "rows": 3112,
+      "rows": 3096,
       "labels": {
-        "neutral": 1085,
-        "positive": 1059,
-        "negative": 968
+        "negative": 964,
+        "positive": 1056,
+        "neutral": 1076
       },
       "sources": {
-        "sentimix": 2938,
+        "sentimix": 2922,
         "indicsentiment": 174
       },
       "scripts": {
-        "latin": 2936,
+        "latin": 2918,
         "devanagari": 174,
-        "mixed": 2
+        "mixed": 4
       }
     }
   }
