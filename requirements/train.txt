@@ -1,0 +1,14 @@
+# Training / optimisation / benchmark (CI installs the CPU-only PyTorch wheel first)
+torch==2.15.0
+transformers==4.57.6
+peft==0.22.0
+tokenizers==0.22.2
+safetensors==0.8.0
+onnx==1.23.2
+onnxruntime==1.32.0
+scikit-learn==1.10.0
+numpy==2.5.5
+ftfy==6.3.1
+huggingface-hub==0.36.2
+accelerate==1.16.0
+sympy==1.14.0

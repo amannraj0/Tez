@@ -1,0 +1,20 @@
+[project]
+name = "tez"
+version = "1.0.0"
+description = "Fast Hindi + Hinglish sentiment: fine-tune, distil, quantise, measure"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Aman Raj" }]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::UserWarning", "ignore::FutureWarning"]
+
+[tool.ruff]
+line-length = 180
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "W"]
+ignore = ["E731", "E702", "B008", "B905", "E741"]

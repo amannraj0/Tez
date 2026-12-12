@@ -1,4 +1,5 @@
 """Paths and constants shared by every stage."""
+
 from __future__ import annotations
 
 import os

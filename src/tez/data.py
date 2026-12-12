@@ -4,6 +4,7 @@ SentiMix (SemEval-2020 Task 9, Hinglish tweets, CC BY 4.0): official train / dev
 IndicSentiment (AI4Bharat, Hindi product reviews in Devanagari, CC0): 1,156 rows, split 70/15/15.
 Output: data/processed/{train,val,test}.jsonl with text, label and slice descriptors.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -102,9 +103,17 @@ def load_sentimix() -> dict[str, list[dict]]:
             text = clean(_detok(r["tokens"]))
             if not text:
                 continue
-            clean_rows.append({"id": f"sm-{r['id']}", "text": text, "label": r["label"], "source": "sentimix",
-                               "script": script(text), "cmi": code_mixing_index(r["langs"]),
-                               "hin_share": round(r["langs"].count("Hin") / max(1, sum(x in ("Hin", "Eng") for x in r["langs"])), 3)})
+            clean_rows.append(
+                {
+                    "id": f"sm-{r['id']}",
+                    "text": text,
+                    "label": r["label"],
+                    "source": "sentimix",
+                    "script": script(text),
+                    "cmi": code_mixing_index(r["langs"]),
+                    "hin_share": round(r["langs"].count("Hin") / max(1, sum(x in ("Hin", "Eng") for x in r["langs"])), 3),
+                }
+            )
         result[split] = clean_rows
     return result
 
@@ -120,8 +129,7 @@ def load_indicsentiment() -> dict[str, list[dict]]:
             label = str(j.get("LABEL", "")).strip().lower()
             text = clean(str(j.get("INDIC REVIEW") or ""))
             if label in LABELS and text:
-                rows.append({"id": f"is-{split[:3]}-{i}", "text": text, "label": label, "source": "indicsentiment",
-                             "script": script(text), "cmi": 0.0, "hin_share": 1.0})
+                rows.append({"id": f"is-{split[:3]}-{i}", "text": text, "label": label, "source": "indicsentiment", "script": script(text), "cmi": 0.0, "hin_share": 1.0})
     # stratified 70 / 15 / 15
     rng = random.Random(SEED)
     out = {"train": [], "val": [], "test": []}
@@ -154,9 +162,12 @@ def prepare() -> dict:
         with open(PROCESSED_DIR / f"{split}.jsonl", "w", encoding="utf-8") as f:
             for r in kept:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
-        stats["splits"][split] = {"rows": len(kept), "labels": dict(Counter(r["label"] for r in kept)),
-                                  "sources": dict(Counter(r["source"] for r in kept)),
-                                  "scripts": dict(Counter(r["script"] for r in kept))}
+        stats["splits"][split] = {
+            "rows": len(kept),
+            "labels": dict(Counter(r["label"] for r in kept)),
+            "sources": dict(Counter(r["source"] for r in kept)),
+            "scripts": dict(Counter(r["script"] for r in kept)),
+        }
     (PROCESSED_DIR / "stats.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n")
     return stats
 
