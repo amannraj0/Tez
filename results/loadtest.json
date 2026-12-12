@@ -1,0 +1,33 @@
+{
+  "tool": "Locust",
+  "runs": [
+    {
+      "max_batch": 1,
+      "users": 64,
+      "seconds": 60,
+      "cpus": "2",
+      "requests": 7610,
+      "failures": 0,
+      "rps": 127.2,
+      "p50_ms": 480.0,
+      "p95_ms": 630.0,
+      "p99_ms": 710.0,
+      "avg_batch": 1.0
+    },
+    {
+      "max_batch": 32,
+      "users": 64,
+      "seconds": 60,
+      "cpus": "2",
+      "requests": 8294,
+      "failures": 0,
+      "rps": 138.5,
+      "p50_ms": 450.0,
+      "p95_ms": 550.0,
+      "p99_ms": 660.0,
+      "avg_batch": 1.0
+    }
+  ],
+  "throughput_gain": 1.09,
+  "p99_change": 0.93
+}
