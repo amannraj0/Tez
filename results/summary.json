@@ -1,0 +1,1639 @@
+{
+  "data": {
+    "sources": {
+      "sentimix": {
+        "url": "https://zenodo.org/records/3974927/files/Semeval_2020_task9_data.zip?download=1",
+        "md5": "4d93553c213b3a966b6d55b7a7c03be7",
+        "file": "Semeval_2020_task9_data.zip",
+        "licence": "CC BY 4.0",
+        "citation": "Patwa et al., SemEval-2020 Task 9: Overview of Sentiment Analysis of Code-Mixed Tweets, SemEval 2020"
+      },
+      "indicsentiment": {
+        "url": "https://huggingface.co/datasets/ai4bharat/IndicSentiment/resolve/main/data/{split}/hi.json",
+        "licence": "CC0 1.0",
+        "citation": "Doddapaneni et al., Towards Leaving No Indic Language Behind (IndicXTREME), ACL 2023"
+      }
+    },
+    "splits": {
+      "train": {
+        "rows": 14657,
+        "labels": {
+          "negative": 4470,
+          "positive": 4978,
+          "neutral": 5209
+        },
+        "sources": {
+          "sentimix": 13852,
+          "indicsentiment": 805
+        },
+        "scripts": {
+          "latin": 13832,
+          "devanagari": 805,
+          "mixed": 20
+        }
+      },
+      "val": {
+        "rows": 3104,
+        "labels": {
+          "positive": 1053,
+          "negative": 953,
+          "neutral": 1098
+        },
+        "sources": {
+          "sentimix": 2931,
+          "indicsentiment": 173
+        },
+        "scripts": {
+          "latin": 2928,
+          "devanagari": 173,
+          "mixed": 3
+        }
+      },
+      "test": {
+        "rows": 3096,
+        "labels": {
+          "negative": 964,
+          "positive": 1056,
+          "neutral": 1076
+        },
+        "sources": {
+          "sentimix": 2922,
+          "indicsentiment": 174
+        },
+        "scripts": {
+          "latin": 2918,
+          "devanagari": 174,
+          "mixed": 4
+        }
+      }
+    }
+  },
+  "teacher": {
+    "mode": "full",
+    "base": "google/muril-base-cased",
+    "epochs": 3.0,
+    "lr": 3e-05,
+    "batch_size": 32,
+    "max_len": 128,
+    "train_rows": 14657,
+    "train_seconds": 3275.6,
+    "steps": 1377,
+    "threads": 2,
+    "params": {
+      "total": 237558531,
+      "trainable": 86043651
+    },
+    "best_val_macro_f1": 0.6491,
+    "history": [
+      {
+        "epoch": 1,
+        "step": 459,
+        "val_macro_f1": 0.5566,
+        "seconds": 1089.5
+      },
+      {
+        "epoch": 2,
+        "step": 918,
+        "val_macro_f1": 0.6411,
+        "seconds": 2179.9
+      },
+      {
+        "epoch": 3,
+        "step": 1377,
+        "val_macro_f1": 0.6491,
+        "seconds": 3270.6
+      }
+    ],
+    "test": {
+      "macro_f1": 0.7084,
+      "accuracy": 0.7057,
+      "f1_per_class": {
+        "negative": 0.7224,
+        "neutral": 0.6183,
+        "positive": 0.7844
+      },
+      "confusion": [
+        [
+          678,
+          259,
+          27
+        ],
+        [
+          203,
+          690,
+          183
+        ],
+        [
+          32,
+          207,
+          817
+        ]
+      ],
+      "n": 3096
+    },
+    "test_eval_seconds": 55.0
+  },
+  "teacher_lora": {
+    "mode": "lora",
+    "base": "google/muril-base-cased",
+    "epochs": 3.0,
+    "lr": 0.0005,
+    "batch_size": 32,
+    "max_len": 128,
+    "train_rows": 14657,
+    "train_seconds": 3348.0,
+    "steps": 1377,
+    "threads": 2,
+    "params": {
+      "total": 238150662,
+      "trainable": 592131
+    },
+    "best_val_macro_f1": 0.6116,
+    "history": [
+      {
+        "epoch": 1,
+        "step": 459,
+        "val_macro_f1": 0.5538,
+        "seconds": 1106.4
+      },
+      {
+        "epoch": 2,
+        "step": 918,
+        "val_macro_f1": 0.6079,
+        "seconds": 2218.3
+      },
+      {
+        "epoch": 3,
+        "step": 1377,
+        "val_macro_f1": 0.6116,
+        "seconds": 3343.1
+      }
+    ],
+    "test": {
+      "macro_f1": 0.6744,
+      "accuracy": 0.6831,
+      "f1_per_class": {
+        "negative": 0.7251,
+        "neutral": 0.5106,
+        "positive": 0.7875
+      },
+      "confusion": [
+        [
+          786,
+          148,
+          30
+        ],
+        [
+          370,
+          471,
+          235
+        ],
+        [
+          48,
+          150,
+          858
+        ]
+      ],
+      "n": 3096
+    },
+    "test_eval_seconds": 88.3
+  },
+  "students": [
+    {
+      "name": "student-l2",
+      "layers": [
+        0,
+        11
+      ],
+      "n_layers": 2,
+      "alpha": 0.3,
+      "temperature": 2.0,
+      "epochs": 5.0,
+      "lr": 6e-05,
+      "train_seconds": 955.0,
+      "params": {
+        "total": 32722947,
+        "trainable": 32722947
+      },
+      "vocab": {
+        "teacher_vocab": 197285,
+        "student_vocab": 22862,
+        "from_data": 21156,
+        "single_chars": 2000,
+        "kept_share": 0.1159,
+        "test_tokenization_identical": 0.7432
+      },
+      "best_val_macro_f1": 0.6261,
+      "history": [
+        {
+          "epoch": 1,
+          "val_macro_f1": 0.5931,
+          "seconds": 200.9
+        },
+        {
+          "epoch": 2,
+          "val_macro_f1": 0.6175,
+          "seconds": 398.2
+        },
+        {
+          "epoch": 3,
+          "val_macro_f1": 0.6236,
+          "seconds": 586.6
+        },
+        {
+          "epoch": 4,
+          "val_macro_f1": 0.6193,
+          "seconds": 771.7
+        },
+        {
+          "epoch": 5,
+          "val_macro_f1": 0.6261,
+          "seconds": 954.9
+        }
+      ],
+      "test": {
+        "macro_f1": 0.6842,
+        "accuracy": 0.6851,
+        "f1_per_class": {
+          "negative": 0.7121,
+          "neutral": 0.5734,
+          "positive": 0.7671
+        },
+        "confusion": [
+          [
+            716,
+            199,
+            49
+          ],
+          [
+            280,
+            588,
+            208
+          ],
+          [
+            51,
+            188,
+            817
+          ]
+        ],
+        "n": 3096
+      },
+      "test_eval_seconds": 8.4
+    },
+    {
+      "name": "student-l4",
+      "layers": [
+        0,
+        4,
+        7,
+        11
+      ],
+      "n_layers": 4,
+      "alpha": 0.3,
+      "temperature": 2.0,
+      "epochs": 5.0,
+      "lr": 6e-05,
+      "train_seconds": 1970.2,
+      "params": {
+        "total": 46898691,
+        "trainable": 46898691
+      },
+      "vocab": {
+        "teacher_vocab": 197285,
+        "student_vocab": 22862,
+        "from_data": 21156,
+        "single_chars": 2000,
+        "kept_share": 0.1159,
+        "test_tokenization_identical": 0.7432
+      },
+      "best_val_macro_f1": 0.6297,
+      "history": [
+        {
+          "epoch": 1,
+          "val_macro_f1": 0.5953,
+          "seconds": 413.5
+        },
+        {
+          "epoch": 2,
+          "val_macro_f1": 0.6297,
+          "seconds": 824.2
+        },
+        {
+          "epoch": 3,
+          "val_macro_f1": 0.6249,
+          "seconds": 1206.7
+        },
+        {
+          "epoch": 4,
+          "val_macro_f1": 0.621,
+          "seconds": 1586.6
+        },
+        {
+          "epoch": 5,
+          "val_macro_f1": 0.626,
+          "seconds": 1970.2
+        }
+      ],
+      "test": {
+        "macro_f1": 0.6864,
+        "accuracy": 0.6822,
+        "f1_per_class": {
+          "negative": 0.7105,
+          "neutral": 0.6021,
+          "positive": 0.7467
+        },
+        "confusion": [
+          [
+            697,
+            238,
+            29
+          ],
+          [
+            250,
+            684,
+            142
+          ],
+          [
+            51,
+            274,
+            731
+          ]
+        ],
+        "n": 3096
+      },
+      "test_eval_seconds": 18.9
+    },
+    {
+      "name": "student-l4-nokd",
+      "layers": [
+        0,
+        4,
+        7,
+        11
+      ],
+      "n_layers": 4,
+      "alpha": 1.0,
+      "temperature": 2.0,
+      "epochs": 5.0,
+      "lr": 6e-05,
+      "train_seconds": 1671.8,
+      "params": {
+        "total": 46898691,
+        "trainable": 46898691
+      },
+      "vocab": {
+        "teacher_vocab": 197285,
+        "student_vocab": 22862,
+        "from_data": 21156,
+        "single_chars": 2000,
+        "kept_share": 0.1159,
+        "test_tokenization_identical": 0.7432
+      },
+      "best_val_macro_f1": 0.6236,
+      "history": [
+        {
+          "epoch": 1,
+          "val_macro_f1": 0.5491,
+          "seconds": 329.6
+        },
+        {
+          "epoch": 2,
+          "val_macro_f1": 0.6236,
+          "seconds": 664.8
+        },
+        {
+          "epoch": 3,
+          "val_macro_f1": 0.6204,
+          "seconds": 998.4
+        },
+        {
+          "epoch": 4,
+          "val_macro_f1": 0.6017,
+          "seconds": 1336.8
+        },
+        {
+          "epoch": 5,
+          "val_macro_f1": 0.6066,
+          "seconds": 1671.8
+        }
+      ],
+      "test": {
+        "macro_f1": 0.675,
+        "accuracy": 0.6702,
+        "f1_per_class": {
+          "negative": 0.6808,
+          "neutral": 0.6122,
+          "positive": 0.732
+        },
+        "confusion": [
+          [
+            593,
+            337,
+            34
+          ],
+          [
+            148,
+            750,
+            178
+          ],
+          [
+            37,
+            287,
+            732
+          ]
+        ],
+        "n": 3096
+      },
+      "test_eval_seconds": 16.5
+    },
+    {
+      "name": "student-l6",
+      "layers": [
+        0,
+        2,
+        4,
+        7,
+        9,
+        11
+      ],
+      "n_layers": 6,
+      "alpha": 0.3,
+      "temperature": 2.0,
+      "epochs": 5.0,
+      "lr": 6e-05,
+      "train_seconds": 3362.6,
+      "params": {
+        "total": 61074435,
+        "trainable": 61074435
+      },
+      "vocab": {
+        "teacher_vocab": 197285,
+        "student_vocab": 22862,
+        "from_data": 21156,
+        "single_chars": 2000,
+        "kept_share": 0.1159,
+        "test_tokenization_identical": 0.7432
+      },
+      "best_val_macro_f1": 0.6369,
+      "history": [
+        {
+          "epoch": 1,
+          "val_macro_f1": 0.6137,
+          "seconds": 707.6
+        },
+        {
+          "epoch": 2,
+          "val_macro_f1": 0.6369,
+          "seconds": 1402.7
+        },
+        {
+          "epoch": 3,
+          "val_macro_f1": 0.6357,
+          "seconds": 2057.6
+        },
+        {
+          "epoch": 4,
+          "val_macro_f1": 0.6281,
+          "seconds": 2710.6
+        },
+        {
+          "epoch": 5,
+          "val_macro_f1": 0.6273,
+          "seconds": 3362.6
+        }
+      ],
+      "test": {
+        "macro_f1": 0.6991,
+        "accuracy": 0.698,
+        "f1_per_class": {
+          "negative": 0.7348,
+          "neutral": 0.5901,
+          "positive": 0.7723
+        },
+        "confusion": [
+          [
+            733,
+            204,
+            27
+          ],
+          [
+            257,
+            624,
+            195
+          ],
+          [
+            41,
+            211,
+            804
+          ]
+        ],
+        "n": 3096
+      },
+      "test_eval_seconds": 38.2
+    }
+  ],
+  "llm": {
+    "name": "qwen2.5-0.5b-lora",
+    "base": "Qwen/Qwen2.5-0.5B-Instruct",
+    "train_rows": 6000,
+    "epochs": 1.0,
+    "lr": 0.0002,
+    "max_len": 96,
+    "train_seconds": 1946.7,
+    "steps": 375,
+    "params": {
+      "total": 494035456,
+      "trainable": 2165376
+    },
+    "size_mb_fp32": 1976.1,
+    "test": {
+      "macro_f1": 0.5978,
+      "accuracy": 0.5995,
+      "f1_per_class": {
+        "negative": 0.6269,
+        "neutral": 0.4714,
+        "positive": 0.695
+      },
+      "confusion": [
+        [
+          740,
+          197,
+          27
+        ],
+        [
+          462,
+          454,
+          160
+        ],
+        [
+          195,
+          199,
+          662
+        ]
+      ],
+      "n": 3096
+    },
+    "latency_all_cores": {
+      "p50_ms": 294.8,
+      "p95_ms": 666.8,
+      "p99_ms": 821.6,
+      "n": 50
+    },
+    "throughput_all_cores_batch32": 6.8,
+    "threads": 2,
+    "cpu_hours_per_million": 81.79
+  },
+  "benchmark": {
+    "machine": {
+      "cpu": "Intel(R) Xeon(R) 6973P-C",
+      "logical_cores": 4,
+      "python": "3.12.16",
+      "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+      "torch": "2.15.0+cpu",
+      "onnxruntime": "1.32.0",
+      "transformers": "4.57.6"
+    },
+    "settings": {
+      "warmup": 30,
+      "requests": 300,
+      "threads": [
+        1,
+        4
+      ],
+      "throughput_batch": 32,
+      "test_rows": 3096
+    },
+    "variants": [
+      {
+        "name": "teacher",
+        "label": "MuRIL teacher, PyTorch FP32",
+        "stage": "fine-tune",
+        "model": "teacher-full",
+        "kind": "torch",
+        "save_probs": true,
+        "size_mb": 950.26,
+        "quality": {
+          "macro_f1": 0.7084,
+          "accuracy": 0.7057,
+          "f1_per_class": {
+            "negative": 0.7224,
+            "neutral": 0.6183,
+            "positive": 0.7844
+          },
+          "confusion": [
+            [
+              678,
+              259,
+              27
+            ],
+            [
+              203,
+              690,
+              183
+            ],
+            [
+              32,
+              207,
+              817
+            ]
+          ],
+          "n": 3096
+        },
+        "latency_all_cores": {
+          "p50_ms": 49.45,
+          "p95_ms": 73.835,
+          "p99_ms": 106.855,
+          "mean_ms": 52.218,
+          "n": 300
+        },
+        "throughput_all_cores": 33.1,
+        "latency_1_thread": {
+          "p50_ms": 73.687,
+          "p95_ms": 89.703,
+          "p99_ms": 103.982,
+          "mean_ms": 75.863,
+          "n": 300
+        },
+        "throughput_1_thread": 18.1,
+        "speedup_vs_first_1_thread": 1.0,
+        "speedup_vs_first_all_cores": 1.0,
+        "size_vs_first": 1.0
+      },
+      {
+        "name": "teacher-onnx",
+        "label": "Teacher, ONNX Runtime FP32 (fused)",
+        "stage": "onnx",
+        "model": "teacher-full",
+        "kind": "onnx",
+        "size_mb": 950.27,
+        "quality": {
+          "macro_f1": 0.7084,
+          "accuracy": 0.7057,
+          "f1_per_class": {
+            "negative": 0.7224,
+            "neutral": 0.6183,
+            "positive": 0.7844
+          },
+          "confusion": [
+            [
+              678,
+              259,
+              27
+            ],
+            [
+              203,
+              690,
+              183
+            ],
+            [
+              32,
+              207,
+              817
+            ]
+          ],
+          "n": 3096
+        },
+        "latency_all_cores": {
+          "p50_ms": 26.253,
+          "p95_ms": 38.967,
+          "p99_ms": 54.504,
+          "mean_ms": 26.654,
+          "n": 300
+        },
+        "throughput_all_cores": 32.0,
+        "latency_1_thread": {
+          "p50_ms": 57.091,
+          "p95_ms": 72.191,
+          "p99_ms": 86.764,
+          "mean_ms": 55.907,
+          "n": 300
+        },
+        "throughput_1_thread": 15.5,
+        "speedup_vs_first_1_thread": 1.29,
+        "speedup_vs_first_all_cores": 1.88,
+        "size_vs_first": 1.0
+      },
+      {
+        "name": "teacher-onnx-int8",
+        "label": "Teacher, ONNX INT8",
+        "stage": "int8",
+        "model": "teacher-full",
+        "kind": "onnx",
+        "size_mb": 238.44,
+        "quality": {
+          "macro_f1": 0.6484,
+          "accuracy": 0.646,
+          "f1_per_class": {
+            "negative": 0.605,
+            "neutral": 0.6163,
+            "positive": 0.7239
+          },
+          "confusion": [
+            [
+              481,
+              468,
+              15
+            ],
+            [
+              110,
+              840,
+              126
+            ],
+            [
+              35,
+              342,
+              679
+            ]
+          ],
+          "n": 3096
+        },
+        "latency_all_cores": {
+          "p50_ms": 7.764,
+          "p95_ms": 11.637,
+          "p99_ms": 18.1,
+          "mean_ms": 8.419,
+          "n": 300
+        },
+        "throughput_all_cores": 120.9,
+        "latency_1_thread": {
+          "p50_ms": 14.448,
+          "p95_ms": 19.995,
+          "p99_ms": 24.28,
+          "mean_ms": 15.114,
+          "n": 300
+        },
+        "throughput_1_thread": 54.7,
+        "speedup_vs_first_1_thread": 5.1,
+        "speedup_vs_first_all_cores": 6.37,
+        "size_vs_first": 3.99
+      },
+      {
+        "name": "student-l2",
+        "label": "Student L2, PyTorch FP32",
+        "stage": "distil",
+        "model": "student-l2",
+        "kind": "torch",
+        "size_mb": 130.9,
+        "quality": {
+          "macro_f1": 0.6842,
+          "accuracy": 0.6851,
+          "f1_per_class": {
+            "negative": 0.7121,
+            "neutral": 0.5734,
+            "positive": 0.7671
+          },
+          "confusion": [
+            [
+              716,
+              199,
+              49
+            ],
+            [
+              280,
+              588,
+              208
+            ],
+            [
+              51,
+              188,
+              817
+            ]
+          ],
+          "n": 3096
+        },
+        "latency_all_cores": {
+          "p50_ms": 8.446,
+          "p95_ms": 10.657,
+          "p99_ms": 17.962,
+          "mean_ms": 8.66,
+          "n": 300
+        },
+        "throughput_all_cores": 191.0,
+        "latency_1_thread": {
+          "p50_ms": 11.288,
+          "p95_ms": 14.211,
+          "p99_ms": 16.651,
+          "mean_ms": 11.489,
+          "n": 300
+        },
+        "throughput_1_thread": 104.9,
+        "speedup_vs_first_1_thread": 6.53,
+        "speedup_vs_first_all_cores": 5.85,
+        "size_vs_first": 7.26
+      },
+      {
+        "name": "student-l4",
+        "label": "Student L4, PyTorch FP32",
+        "stage": "distil",
+        "model": "student-l4",
+        "kind": "torch",
+        "size_mb": 187.6,
+        "quality": {
+          "macro_f1": 0.6864,
+          "accuracy": 0.6822,
+          "f1_per_class": {
+            "negative": 0.7105,
+            "neutral": 0.6021,
+            "positive": 0.7467
+          },
+          "confusion": [
+            [
+              697,
+              238,
+              29
+            ],
+            [
+              250,
+              684,
+              142
+            ],
+            [
+              51,
+              274,
+              731
+            ]
+          ],
+          "n": 3096
+        },
+        "latency_all_cores": {
+          "p50_ms": 17.368,
+          "p95_ms": 22.462,
+          "p99_ms": 36.038,
+          "mean_ms": 17.946,
+          "n": 300
+        },
+        "throughput_all_cores": 99.7,
+        "latency_1_thread": {
+          "p50_ms": 24.609,
+          "p95_ms": 34.277,
+          "p99_ms": 42.662,
+          "mean_ms": 25.486,
+          "n": 300
+        },
+        "throughput_1_thread": 52.9,
+        "speedup_vs_first_1_thread": 2.99,
+        "speedup_vs_first_all_cores": 2.85,
+        "size_vs_first": 5.07
+      },
+      {
+        "name": "student-l4-nokd",
+        "label": "Student L4 (labels only, no distillation), PyTorch FP32",
+        "stage": "distil",
+        "model": "student-l4-nokd",
+        "kind": "torch",
+        "size_mb": 187.6,
+        "quality": {
+          "macro_f1": 0.675,
+          "accuracy": 0.6702,
+          "f1_per_class": {
+            "negative": 0.6808,
+            "neutral": 0.6122,
+            "positive": 0.732
+          },
+          "confusion": [
+            [
+              593,
+              337,
+              34
+            ],
+            [
+              148,
+              750,
+              178
+            ],
+            [
+              37,
+              287,
+              732
+            ]
+          ],
+          "n": 3096
+        },
+        "latency_all_cores": {
+          "p50_ms": 17.155,
+          "p95_ms": 22.179,
+          "p99_ms": 33.081,
+          "mean_ms": 17.7,
+          "n": 300
+        },
+        "throughput_all_cores": 97.5,
+        "latency_1_thread": {
+          "p50_ms": 24.043,
+          "p95_ms": 29.819,
+          "p99_ms": 34.894,
+          "mean_ms": 24.637,
+          "n": 300
+        },
+        "throughput_1_thread": 53.1,
+        "speedup_vs_first_1_thread": 3.06,
+        "speedup_vs_first_all_cores": 2.88,
+        "size_vs_first": 5.07
+      },
+      {
+        "name": "student-l6",
+        "label": "Student L6, PyTorch FP32",
+        "stage": "distil",
+        "model": "student-l6",
+        "kind": "torch",
+        "size_mb": 244.31,
+        "quality": {
+          "macro_f1": 0.6991,
+          "accuracy": 0.698,
+          "f1_per_class": {
+            "negative": 0.7348,
+            "neutral": 0.5901,
+            "positive": 0.7723
+          },
+          "confusion": [
+            [
+              733,
+              204,
+              27
+            ],
+            [
+              257,
+              624,
+              195
+            ],
+            [
+              41,
+              211,
+              804
+            ]
+          ],
+          "n": 3096
+        },
+        "latency_all_cores": {
+          "p50_ms": 25.783,
+          "p95_ms": 33.168,
+          "p99_ms": 59.349,
+          "mean_ms": 26.713,
+          "n": 300
+        },
+        "throughput_all_cores": 66.8,
+        "latency_1_thread": {
+          "p50_ms": 37.732,
+          "p95_ms": 45.793,
+          "p99_ms": 53.253,
+          "mean_ms": 38.696,
+          "n": 300
+        },
+        "throughput_1_thread": 35.4,
+        "speedup_vs_first_1_thread": 1.95,
+        "speedup_vs_first_all_cores": 1.92,
+        "size_vs_first": 3.89
+      },
+      {
+        "name": "student-l4-torch-int8",
+        "label": "Student L4, PyTorch dynamic INT8",
+        "stage": "int8",
+        "model": "student-l4",
+        "kind": "torch",
+        "int8": true,
+        "size_mb": 100.93,
+        "quality": {
+          "macro_f1": 0.5945,
+          "accuracy": 0.5975,
+          "f1_per_class": {
+            "negative": 0.6999,
+            "neutral": 0.5607,
+            "positive": 0.5228
+          },
+          "confusion": [
+            [
+              716,
+              241,
+              7
+            ],
+            [
+              293,
+              744,
+              39
+            ],
+            [
+              73,
+              593,
+              390
+            ]
+          ],
+          "n": 3096
+        },
+        "latency_all_cores": {
+          "p50_ms": 5.658,
+          "p95_ms": 8.836,
+          "p99_ms": 11.987,
+          "mean_ms": 5.937,
+          "n": 300
+        },
+        "throughput_all_cores": 247.7,
+        "latency_1_thread": {
+          "p50_ms": 7.144,
+          "p95_ms": 9.505,
+          "p99_ms": 11.129,
+          "mean_ms": 7.26,
+          "n": 300
+        },
+        "throughput_1_thread": 129.2,
+        "speedup_vs_first_1_thread": 10.31,
+        "speedup_vs_first_all_cores": 8.74,
+        "size_vs_first": 9.42
+      },
+      {
+        "name": "student-l4-onnx",
+        "label": "Student L4, ONNX Runtime FP32 (fused)",
+        "stage": "onnx",
+        "model": "student-l4",
+        "kind": "onnx",
+        "size_mb": 187.61,
+        "quality": {
+          "macro_f1": 0.6864,
+          "accuracy": 0.6822,
+          "f1_per_class": {
+            "negative": 0.7105,
+            "neutral": 0.6021,
+            "positive": 0.7467
+          },
+          "confusion": [
+            [
+              697,
+              238,
+              29
+            ],
+            [
+              250,
+              684,
+              142
+            ],
+            [
+              51,
+              274,
+              731
+            ]
+          ],
+          "n": 3096
+        },
+        "latency_all_cores": {
+          "p50_ms": 8.078,
+          "p95_ms": 12.21,
+          "p99_ms": 18.608,
+          "mean_ms": 8.245,
+          "n": 300
+        },
+        "throughput_all_cores": 95.5,
+        "latency_1_thread": {
+          "p50_ms": 18.521,
+          "p95_ms": 23.741,
+          "p99_ms": 28.871,
+          "mean_ms": 18.283,
+          "n": 300
+        },
+        "throughput_1_thread": 46.2,
+        "speedup_vs_first_1_thread": 3.98,
+        "speedup_vs_first_all_cores": 6.12,
+        "size_vs_first": 5.07
+      },
+      {
+        "name": "student-l4-onnx-int8",
+        "label": "Student L4, ONNX INT8",
+        "stage": "int8",
+        "model": "student-l4",
+        "kind": "onnx",
+        "save_probs": true,
+        "size_mb": 47.2,
+        "quality": {
+          "macro_f1": 0.6122,
+          "accuracy": 0.6127,
+          "f1_per_class": {
+            "negative": 0.6864,
+            "neutral": 0.5978,
+            "positive": 0.5523
+          },
+          "confusion": [
+            [
+              626,
+              332,
+              6
+            ],
+            [
+              186,
+              851,
+              39
+            ],
+            [
+              48,
+              588,
+              420
+            ]
+          ],
+          "n": 3096
+        },
+        "latency_all_cores": {
+          "p50_ms": 2.454,
+          "p95_ms": 3.454,
+          "p99_ms": 5.265,
+          "mean_ms": 2.641,
+          "n": 300
+        },
+        "throughput_all_cores": 363.5,
+        "latency_1_thread": {
+          "p50_ms": 4.218,
+          "p95_ms": 5.953,
+          "p99_ms": 7.462,
+          "mean_ms": 4.439,
+          "n": 300
+        },
+        "throughput_1_thread": 159.5,
+        "speedup_vs_first_1_thread": 17.47,
+        "speedup_vs_first_all_cores": 20.15,
+        "size_vs_first": 20.13
+      },
+      {
+        "name": "student-l6-torch-int8",
+        "label": "Student L6, PyTorch dynamic INT8",
+        "stage": "int8",
+        "model": "student-l6",
+        "kind": "torch",
+        "int8": true,
+        "size_mb": 115.19,
+        "quality": {
+          "macro_f1": 0.5243,
+          "accuracy": 0.5514,
+          "f1_per_class": {
+            "negative": 0.3789,
+            "neutral": 0.5911,
+            "positive": 0.6029
+          },
+          "confusion": [
+            [
+              237,
+              719,
+              8
+            ],
+            [
+              18,
+              975,
+              83
+            ],
+            [
+              32,
+              529,
+              495
+            ]
+          ],
+          "n": 3096
+        },
+        "latency_all_cores": {
+          "p50_ms": 8.438,
+          "p95_ms": 11.349,
+          "p99_ms": 18.715,
+          "mean_ms": 8.716,
+          "n": 300
+        },
+        "throughput_all_cores": 162.8,
+        "latency_1_thread": {
+          "p50_ms": 12.159,
+          "p95_ms": 15.408,
+          "p99_ms": 18.039,
+          "mean_ms": 12.293,
+          "n": 300
+        },
+        "throughput_1_thread": 83.9,
+        "speedup_vs_first_1_thread": 6.06,
+        "speedup_vs_first_all_cores": 5.86,
+        "size_vs_first": 8.25
+      },
+      {
+        "name": "student-l6-onnx",
+        "label": "Student L6, ONNX Runtime FP32 (fused)",
+        "stage": "onnx",
+        "model": "student-l6",
+        "kind": "onnx",
+        "size_mb": 244.32,
+        "quality": {
+          "macro_f1": 0.6991,
+          "accuracy": 0.698,
+          "f1_per_class": {
+            "negative": 0.7348,
+            "neutral": 0.5901,
+            "positive": 0.7723
+          },
+          "confusion": [
+            [
+              733,
+              204,
+              27
+            ],
+            [
+              257,
+              624,
+              195
+            ],
+            [
+              41,
+              211,
+              804
+            ]
+          ],
+          "n": 3096
+        },
+        "latency_all_cores": {
+          "p50_ms": 12.666,
+          "p95_ms": 18.499,
+          "p99_ms": 24.314,
+          "mean_ms": 12.962,
+          "n": 300
+        },
+        "throughput_all_cores": 63.6,
+        "latency_1_thread": {
+          "p50_ms": 28.463,
+          "p95_ms": 36.322,
+          "p99_ms": 43.723,
+          "mean_ms": 28.06,
+          "n": 300
+        },
+        "throughput_1_thread": 30.7,
+        "speedup_vs_first_1_thread": 2.59,
+        "speedup_vs_first_all_cores": 3.9,
+        "size_vs_first": 3.89
+      },
+      {
+        "name": "student-l6-onnx-int8",
+        "label": "Student L6, ONNX INT8",
+        "stage": "int8",
+        "model": "student-l6",
+        "kind": "onnx",
+        "save_probs": true,
+        "size_mb": 61.52,
+        "quality": {
+          "macro_f1": 0.6562,
+          "accuracy": 0.6502,
+          "f1_per_class": {
+            "negative": 0.6801,
+            "neutral": 0.618,
+            "positive": 0.6705
+          },
+          "confusion": [
+            [
+              589,
+              365,
+              10
+            ],
+            [
+              142,
+              838,
+              96
+            ],
+            [
+              37,
+              433,
+              586
+            ]
+          ],
+          "n": 3096
+        },
+        "latency_all_cores": {
+          "p50_ms": 3.63,
+          "p95_ms": 6.112,
+          "p99_ms": 8.389,
+          "mean_ms": 4.048,
+          "n": 300
+        },
+        "throughput_all_cores": 239.1,
+        "latency_1_thread": {
+          "p50_ms": 6.204,
+          "p95_ms": 8.74,
+          "p99_ms": 11.256,
+          "mean_ms": 6.562,
+          "n": 300
+        },
+        "throughput_1_thread": 108.5,
+        "speedup_vs_first_1_thread": 11.88,
+        "speedup_vs_first_all_cores": 13.62,
+        "size_vs_first": 15.45
+      }
+    ]
+  },
+  "errors": {
+    "model": "student-l6-onnx-int8",
+    "overall": {
+      "macro_f1": 0.6562,
+      "accuracy": 0.6502,
+      "f1_per_class": {
+        "negative": 0.6801,
+        "neutral": 0.618,
+        "positive": 0.6705
+      },
+      "confusion": [
+        [
+          589,
+          365,
+          10
+        ],
+        [
+          142,
+          838,
+          96
+        ],
+        [
+          37,
+          433,
+          586
+        ]
+      ],
+      "n": 3096
+    },
+    "slices": [
+      {
+        "slice": "code-mixing: heavy mixing (40+)",
+        "n": 664,
+        "macro_f1": 0.6004,
+        "accuracy": 0.6175,
+        "teacher_macro_f1": 0.6983
+      },
+      {
+        "slice": "code-mixing: low mixing (CMI < 20)",
+        "n": 596,
+        "macro_f1": 0.6253,
+        "accuracy": 0.6191,
+        "teacher_macro_f1": 0.6741
+      },
+      {
+        "slice": "code-mixing: medium mixing (20-40)",
+        "n": 1662,
+        "macro_f1": 0.6554,
+        "accuracy": 0.6504,
+        "teacher_macro_f1": 0.6988
+      },
+      {
+        "slice": "emoji: no",
+        "n": 2512,
+        "macro_f1": 0.6574,
+        "accuracy": 0.6521,
+        "teacher_macro_f1": 0.71
+      },
+      {
+        "slice": "emoji: yes",
+        "n": 584,
+        "macro_f1": 0.6321,
+        "accuracy": 0.6421,
+        "teacher_macro_f1": 0.6793
+      },
+      {
+        "slice": "length: long (> 25)",
+        "n": 323,
+        "macro_f1": 0.691,
+        "accuracy": 0.6873,
+        "teacher_macro_f1": 0.7388
+      },
+      {
+        "slice": "length: medium (12-25)",
+        "n": 2450,
+        "macro_f1": 0.6509,
+        "accuracy": 0.6441,
+        "teacher_macro_f1": 0.6987
+      },
+      {
+        "slice": "length: short (< 12 words)",
+        "n": 323,
+        "macro_f1": 0.6456,
+        "accuracy": 0.6594,
+        "teacher_macro_f1": 0.7532
+      },
+      {
+        "slice": "script: Devanagari Hindi",
+        "n": 174,
+        "macro_f1": 0.5875,
+        "accuracy": 0.8793,
+        "teacher_macro_f1": 0.634
+      },
+      {
+        "slice": "script: romanised Hinglish",
+        "n": 2922,
+        "macro_f1": 0.641,
+        "accuracy": 0.6366,
+        "teacher_macro_f1": 0.6957
+      }
+    ],
+    "confusions": [
+      {
+        "pair": "positive → neutral",
+        "count": 433
+      },
+      {
+        "pair": "negative → neutral",
+        "count": 365
+      },
+      {
+        "pair": "neutral → negative",
+        "count": 142
+      },
+      {
+        "pair": "neutral → positive",
+        "count": 96
+      },
+      {
+        "pair": "positive → negative",
+        "count": 37
+      },
+      {
+        "pair": "negative → positive",
+        "count": 10
+      }
+    ],
+    "teacher_agreement": 0.7632,
+    "when_they_disagree": {
+      "n": 733,
+      "student_right": 260,
+      "teacher_right": 432,
+      "both_wrong": 41
+    },
+    "examples": [
+      {
+        "text": "May Allah bless us all with strong imaan taqwa piety a pure heart and good manners. 🌹 Ya Allah give me eyes t",
+        "gold": "neutral",
+        "predicted": "positive",
+        "confidence": 0.85,
+        "kind": "Hinglish",
+        "cmi": 23.08
+      },
+      {
+        "text": "@user Modiji We all are proud to have u back as our PM.... we have prayed and worked hard on the",
+        "gold": "neutral",
+        "predicted": "positive",
+        "confidence": 0.83,
+        "kind": "Hinglish",
+        "cmi": 15.38
+      },
+      {
+        "text": "RT @user Ridzz Hayeeeeee janiii 💓💓💓😍😍😍 thank you yrrrr for making my birthday more speciall 💓💓😍👭 Allah blessed you",
+        "gold": "neutral",
+        "predicted": "positive",
+        "confidence": 0.828,
+        "kind": "Hinglish",
+        "cmi": 23.81
+      },
+      {
+        "text": "बोल्ड और मोटी आउटलाइन्स के साथ नन्हें कलाकारों के लिए 16 चित्रण। यह कलरिंग बुक इससे बेहतर नहीं हो सकती थी।",
+        "gold": "positive",
+        "predicted": "negative",
+        "confidence": 0.823,
+        "kind": "Devanagari Hindi",
+        "cmi": 0.0
+      },
+      {
+        "text": "यह मेरा फेवरेट बन गया है। इसमें बहुत ही रिफ्रेशिंग स्मेल होती है जो कम से कम 5 घंटे तक रहती है। मैं कहूंगा कि इसे जरूर खरीदें!!",
+        "gold": "positive",
+        "predicted": "negative",
+        "confidence": 0.82,
+        "kind": "Devanagari Hindi",
+        "cmi": 0.0
+      },
+      {
+        "text": "यह एक ज़्यादा सॉफ्ट, बैलेंस्ड और नेचुरल इफ़ेक्ट के लिए एक व्यापक क्षेत्र में प्रकाश फैलाता है और तस्वीर खराब करने वाली रेड आई इफ़ेक्ट को भी कम करता है। <strong></strong>",
+        "gold": "positive",
+        "predicted": "negative",
+        "confidence": 0.819,
+        "kind": "Devanagari Hindi",
+        "cmi": 0.0
+      },
+      {
+        "text": "आईकॉल के टॉवर स्पीकर वाईफाई के जरिए कनेक्ट होते हैं। तो इसमें तारों, फेल्ड ब्लूटूथ, केबलों की खोज आदि की कोई परेशानी नहीं है।",
+        "gold": "positive",
+        "predicted": "negative",
+        "confidence": 0.817,
+        "kind": "Devanagari Hindi",
+        "cmi": 0.0
+      },
+      {
+        "text": "Oh my god @user is so wonderfully done I ' m in love with it!! My love for David tennant just increases e",
+        "gold": "neutral",
+        "predicted": "positive",
+        "confidence": 0.817,
+        "kind": "Hinglish",
+        "cmi": 15.38
+      },
+      {
+        "text": "रेट्स वर्तमान में बहुत कम हैं",
+        "gold": "positive",
+        "predicted": "negative",
+        "confidence": 0.811,
+        "kind": "Devanagari Hindi",
+        "cmi": 0.0
+      },
+      {
+        "text": "@user Jai shree Ram Bhut bhut subhkamnaye 8006001572",
+        "gold": "neutral",
+        "predicted": "positive",
+        "confidence": 0.807,
+        "kind": "heavy mixing",
+        "cmi": 45.45
+      },
+      {
+        "text": "@user the party in the last pic was WILD! but thank you baby! i love you so much and i can ' t wait to see you soon 💞💓💗💖💘",
+        "gold": "neutral",
+        "predicted": "positive",
+        "confidence": 0.785,
+        "kind": "Hinglish",
+        "cmi": 25.93
+      },
+      {
+        "text": "@user Beautiful words and its one of my fav song",
+        "gold": "neutral",
+        "predicted": "positive",
+        "confidence": 0.765,
+        "kind": "heavy mixing",
+        "cmi": 40.0
+      },
+      {
+        "text": "RT @user Dhan dhan satguru tera hi aasra Gud morning sai g 🌷 @user please bless 🌷 you all insan with sewa simran and parma",
+        "gold": "neutral",
+        "predicted": "positive",
+        "confidence": 0.755,
+        "kind": "heavy mixing",
+        "cmi": 47.83
+      },
+      {
+        "text": "💖 Good morning my Rockstar papa @user ji 💖 🌴 Plz Bless me & my family more sewa sumiran p",
+        "gold": "neutral",
+        "predicted": "positive",
+        "confidence": 0.75,
+        "kind": "heavy mixing",
+        "cmi": 45.0
+      },
+      {
+        "text": "RT @user OH MY GOD LOOK AT THEM HAVING FUN BEING THEMSELVES UWU THIS IS THE CONTENT I LIVE FOR",
+        "gold": "neutral",
+        "predicted": "positive",
+        "confidence": 0.719,
+        "kind": "heavy mixing",
+        "cmi": 41.67
+      }
+    ]
+  },
+  "production": {
+    "variant": "student-l6-onnx-int8",
+    "model": "student-l6",
+    "rule": "fastest student whose INT8 macro-F1 is within 0.02 of the teacher",
+    "macro_f1": 0.6562,
+    "teacher_macro_f1": 0.7084,
+    "size_mb": 61.52,
+    "speedup_1_thread": 11.88,
+    "speedup_all_cores": 13.62,
+    "size_reduction": 15.45,
+    "teacher_base": "google/muril-base-cased"
+  },
+  "onnx_ops": {
+    "student-l6": {
+      "onnx_fp32": {
+        "Constant": 157,
+        "Add": 62,
+        "MatMul": 48,
+        "Unsqueeze": 36,
+        "Concat": 25,
+        "Reshape": 25,
+        "Mul": 25,
+        "Transpose": 24,
+        "Shape": 22,
+        "Gather": 19,
+        "Sqrt": 18,
+        "Cast": 15,
+        "LayerNormalization": 13,
+        "Div": 12,
+        "Slice": 7,
+        "Softmax": 6,
+        "Erf": 6,
+        "Where": 2,
+        "Gemm": 2,
+        "ConstantOfShape": 1,
+        "Equal": 1,
+        "Expand": 1,
+        "Sub": 1,
+        "Tanh": 1
+      },
+      "onnx_opt": {
+        "MatMul": 18,
+        "SkipLayerNormalization": 12,
+        "Attention": 6,
+        "BiasGelu": 6,
+        "Cast": 3,
+        "Gemm": 2,
+        "EmbedLayerNormalization": 1,
+        "Gather": 1,
+        "Tanh": 1
+      },
+      "onnx_int8": {
+        "Mul": 40,
+        "DynamicQuantizeLinear": 26,
+        "Cast": 23,
+        "MatMulInteger": 20,
+        "SkipLayerNormalization": 12,
+        "QAttention": 6,
+        "BiasGelu": 6,
+        "Add": 2,
+        "QEmbedLayerNormalization": 1,
+        "Gather": 1,
+        "Tanh": 1
+      }
+    }
+  }
+}

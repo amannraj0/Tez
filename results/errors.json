@@ -1,0 +1,257 @@
+{
+  "model": "student-l6-onnx-int8",
+  "overall": {
+    "macro_f1": 0.6562,
+    "accuracy": 0.6502,
+    "f1_per_class": {
+      "negative": 0.6801,
+      "neutral": 0.618,
+      "positive": 0.6705
+    },
+    "confusion": [
+      [
+        589,
+        365,
+        10
+      ],
+      [
+        142,
+        838,
+        96
+      ],
+      [
+        37,
+        433,
+        586
+      ]
+    ],
+    "n": 3096
+  },
+  "slices": [
+    {
+      "slice": "code-mixing: heavy mixing (40+)",
+      "n": 664,
+      "macro_f1": 0.6004,
+      "accuracy": 0.6175,
+      "teacher_macro_f1": 0.6983
+    },
+    {
+      "slice": "code-mixing: low mixing (CMI < 20)",
+      "n": 596,
+      "macro_f1": 0.6253,
+      "accuracy": 0.6191,
+      "teacher_macro_f1": 0.6741
+    },
+    {
+      "slice": "code-mixing: medium mixing (20-40)",
+      "n": 1662,
+      "macro_f1": 0.6554,
+      "accuracy": 0.6504,
+      "teacher_macro_f1": 0.6988
+    },
+    {
+      "slice": "emoji: no",
+      "n": 2512,
+      "macro_f1": 0.6574,
+      "accuracy": 0.6521,
+      "teacher_macro_f1": 0.71
+    },
+    {
+      "slice": "emoji: yes",
+      "n": 584,
+      "macro_f1": 0.6321,
+      "accuracy": 0.6421,
+      "teacher_macro_f1": 0.6793
+    },
+    {
+      "slice": "length: long (> 25)",
+      "n": 323,
+      "macro_f1": 0.691,
+      "accuracy": 0.6873,
+      "teacher_macro_f1": 0.7388
+    },
+    {
+      "slice": "length: medium (12-25)",
+      "n": 2450,
+      "macro_f1": 0.6509,
+      "accuracy": 0.6441,
+      "teacher_macro_f1": 0.6987
+    },
+    {
+      "slice": "length: short (< 12 words)",
+      "n": 323,
+      "macro_f1": 0.6456,
+      "accuracy": 0.6594,
+      "teacher_macro_f1": 0.7532
+    },
+    {
+      "slice": "script: Devanagari Hindi",
+      "n": 174,
+      "macro_f1": 0.5875,
+      "accuracy": 0.8793,
+      "teacher_macro_f1": 0.634
+    },
+    {
+      "slice": "script: romanised Hinglish",
+      "n": 2922,
+      "macro_f1": 0.641,
+      "accuracy": 0.6366,
+      "teacher_macro_f1": 0.6957
+    }
+  ],
+  "confusions": [
+    {
+      "pair": "positive → neutral",
+      "count": 433
+    },
+    {
+      "pair": "negative → neutral",
+      "count": 365
+    },
+    {
+      "pair": "neutral → negative",
+      "count": 142
+    },
+    {
+      "pair": "neutral → positive",
+      "count": 96
+    },
+    {
+      "pair": "positive → negative",
+      "count": 37
+    },
+    {
+      "pair": "negative → positive",
+      "count": 10
+    }
+  ],
+  "teacher_agreement": 0.7632,
+  "when_they_disagree": {
+    "n": 733,
+    "student_right": 260,
+    "teacher_right": 432,
+    "both_wrong": 41
+  },
+  "examples": [
+    {
+      "text": "May Allah bless us all with strong imaan taqwa piety a pure heart and good manners. 🌹 Ya Allah give me eyes t",
+      "gold": "neutral",
+      "predicted": "positive",
+      "confidence": 0.85,
+      "kind": "Hinglish",
+      "cmi": 23.08
+    },
+    {
+      "text": "@user Modiji We all are proud to have u back as our PM.... we have prayed and worked hard on the",
+      "gold": "neutral",
+      "predicted": "positive",
+      "confidence": 0.83,
+      "kind": "Hinglish",
+      "cmi": 15.38
+    },
+    {
+      "text": "RT @user Ridzz Hayeeeeee janiii 💓💓💓😍😍😍 thank you yrrrr for making my birthday more speciall 💓💓😍👭 Allah blessed you",
+      "gold": "neutral",
+      "predicted": "positive",
+      "confidence": 0.828,
+      "kind": "Hinglish",
+      "cmi": 23.81
+    },
+    {
+      "text": "बोल्ड और मोटी आउटलाइन्स के साथ नन्हें कलाकारों के लिए 16 चित्रण। यह कलरिंग बुक इससे बेहतर नहीं हो सकती थी।",
+      "gold": "positive",
+      "predicted": "negative",
+      "confidence": 0.823,
+      "kind": "Devanagari Hindi",
+      "cmi": 0.0
+    },
+    {
+      "text": "यह मेरा फेवरेट बन गया है। इसमें बहुत ही रिफ्रेशिंग स्मेल होती है जो कम से कम 5 घंटे तक रहती है। मैं कहूंगा कि इसे जरूर खरीदें!!",
+      "gold": "positive",
+      "predicted": "negative",
+      "confidence": 0.82,
+      "kind": "Devanagari Hindi",
+      "cmi": 0.0
+    },
+    {
+      "text": "यह एक ज़्यादा सॉफ्ट, बैलेंस्ड और नेचुरल इफ़ेक्ट के लिए एक व्यापक क्षेत्र में प्रकाश फैलाता है और तस्वीर खराब करने वाली रेड आई इफ़ेक्ट को भी कम करता है। <strong></strong>",
+      "gold": "positive",
+      "predicted": "negative",
+      "confidence": 0.819,
+      "kind": "Devanagari Hindi",
+      "cmi": 0.0
+    },
+    {
+      "text": "आईकॉल के टॉवर स्पीकर वाईफाई के जरिए कनेक्ट होते हैं। तो इसमें तारों, फेल्ड ब्लूटूथ, केबलों की खोज आदि की कोई परेशानी नहीं है।",
+      "gold": "positive",
+      "predicted": "negative",
+      "confidence": 0.817,
+      "kind": "Devanagari Hindi",
+      "cmi": 0.0
+    },
+    {
+      "text": "Oh my god @user is so wonderfully done I ' m in love with it!! My love for David tennant just increases e",
+      "gold": "neutral",
+      "predicted": "positive",
+      "confidence": 0.817,
+      "kind": "Hinglish",
+      "cmi": 15.38
+    },
+    {
+      "text": "रेट्स वर्तमान में बहुत कम हैं",
+      "gold": "positive",
+      "predicted": "negative",
+      "confidence": 0.811,
+      "kind": "Devanagari Hindi",
+      "cmi": 0.0
+    },
+    {
+      "text": "@user Jai shree Ram Bhut bhut subhkamnaye 8006001572",
+      "gold": "neutral",
+      "predicted": "positive",
+      "confidence": 0.807,
+      "kind": "heavy mixing",
+      "cmi": 45.45
+    },
+    {
+      "text": "@user the party in the last pic was WILD! but thank you baby! i love you so much and i can ' t wait to see you soon 💞💓💗💖💘",
+      "gold": "neutral",
+      "predicted": "positive",
+      "confidence": 0.785,
+      "kind": "Hinglish",
+      "cmi": 25.93
+    },
+    {
+      "text": "@user Beautiful words and its one of my fav song",
+      "gold": "neutral",
+      "predicted": "positive",
+      "confidence": 0.765,
+      "kind": "heavy mixing",
+      "cmi": 40.0
+    },
+    {
+      "text": "RT @user Dhan dhan satguru tera hi aasra Gud morning sai g 🌷 @user please bless 🌷 you all insan with sewa simran and parma",
+      "gold": "neutral",
+      "predicted": "positive",
+      "confidence": 0.755,
+      "kind": "heavy mixing",
+      "cmi": 47.83
+    },
+    {
+      "text": "💖 Good morning my Rockstar papa @user ji 💖 🌴 Plz Bless me & my family more sewa sumiran p",
+      "gold": "neutral",
+      "predicted": "positive",
+      "confidence": 0.75,
+      "kind": "heavy mixing",
+      "cmi": 45.0
+    },
+    {
+      "text": "RT @user OH MY GOD LOOK AT THEM HAVING FUN BEING THEMSELVES UWU THIS IS THE CONTENT I LIVE FOR",
+      "gold": "neutral",
+      "predicted": "positive",
+      "confidence": 0.719,
+      "kind": "heavy mixing",
+      "cmi": 41.67
+    }
+  ]
+}
