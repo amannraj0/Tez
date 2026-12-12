@@ -8,6 +8,8 @@ import ftfy
 
 # SentiMix tokenises links, e.g. "https // t . co / hBg7zS0viy"
 URL = re.compile(r"https?\s*:?\s*/\s*/\s*[\w.-]+(?:\s*\.\s*\w+)*(?:\s*/\s*[\w-]+)*|www\.\S+", re.I)
+LEFTOVER_LINK = re.compile(r"\b(?:https?\s*:?\s*/\s*/\s*)?t?\s*\.?\s*co\s*/\s*(?:[\w-]{4,}|[\w-]*\s*$)", re.I)
+LONE_UNDERSCORE = re.compile(r"(?<!\w)_(?!\w)")
 MENTION = re.compile(r"@\s*\w+")
 SPACES = re.compile(r"\s+")
 DEVANAGARI = re.compile(r"[ऀ-ॿ]")
@@ -23,7 +25,9 @@ def clean(text: str) -> str:
     t = ftfy.fix_text(text)
     t = unicodedata.normalize("NFC", t)
     t = URL.sub(" ", t)
+    t = LEFTOVER_LINK.sub(" ", t)
     t = MENTION.sub(" @user ", t)
+    t = LONE_UNDERSCORE.sub(" ", t)
     t = t.replace("…", " ").replace("#", " #")
     t = SPACES.sub(" ", t).strip()
     t = re.sub(r"(@user\s*)+", "@user ", t).strip()
