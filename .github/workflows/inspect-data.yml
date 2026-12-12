@@ -1,0 +1,33 @@
+name: Inspect data (one-off)
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: SentiMix (Zenodo)
+        run: |
+          curl -sSL -o sm.zip "https://zenodo.org/records/3974927/files/Semeval_2020_task9_data.zip?download=1"
+          md5sum sm.zip; unzip -o -q sm.zip -d sm; find sm -type f | xargs ls -la
+          for f in $(find sm -type f -iname '*hinglish*' -o -type f -iname '*hindi*' | head -20); do echo "=== $f"; head -c 1500 "$f"; echo; echo "--- tail"; tail -c 400 "$f"; echo; done
+          find sm -type f | head -50
+      - name: IndicSentiment (Hugging Face)
+        run: |
+          pip -q install huggingface_hub
+          python - <<'PY'
+          from huggingface_hub import list_repo_files, hf_hub_download
+          fs = list_repo_files("ai4bharat/IndicSentiment", repo_type="dataset"); print(fs)
+          for f in fs:
+              if "hi" in f.lower() or f.endswith(".py") or f.endswith(".md"):
+                  p = hf_hub_download("ai4bharat/IndicSentiment", f, repo_type="dataset"); print("===", f)
+                  print(open(p, "rb").read()[:1500].decode("utf8", "replace"))
+          PY
+      - name: Model files
+        run: |
+          python - <<'PY'
+          from huggingface_hub import list_repo_files, model_info
+          for m in ["google/muril-base-cased", "ai4bharat/indic-bert", "Qwen/Qwen2.5-0.5B-Instruct"]:
+              try:
+                  i = model_info(m); print(m, i.card_data.get("license") if i.card_data else None, [s.rfilename for s in i.siblings])
+              except Exception as e: print(m, "ERR", e)
+          PY
