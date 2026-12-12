@@ -7,7 +7,7 @@ const STEP_TEXT: Record<string, [string, string]> = {
   teacher: ["The teacher", "MuRIL-base fine-tuned on our data. Accurate, but 12 layers and a 197k-word vocabulary."],
   student: ["Distil", "A student with fewer layers and a trimmed vocabulary learns from the teacher's answers."],
   onnx: ["Export to ONNX", "Same maths in ONNX Runtime, with attention, LayerNorm and GELU fused into single kernels."],
-  int8: ["Quantise to INT8", "Weights stored as 8-bit integers instead of 32-bit floats: 4× smaller, faster matrix maths."],
+  int8: ["Quantise to INT8", "Most weights stored as 8-bit integers; the outlier-prone feed-forward outputs stay FP32 (see below)."],
 };
 
 export function chain(s: Summary): Variant[] {

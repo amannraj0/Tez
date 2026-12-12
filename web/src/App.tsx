@@ -5,6 +5,7 @@ import { Errors, Footer, LLM, Load } from "./components/Extra";
 import { ScrollProgress } from "./components/fx";
 import { Hero } from "./components/Hero";
 import { How } from "./components/How";
+import { Quant } from "./components/Quant";
 import { Nav } from "./components/Shell";
 import { Staircase } from "./components/Staircase";
 import { api, type Summary } from "./lib/api";
@@ -36,7 +37,7 @@ export function App() {
       <Nav ready={state} model={model} />
       <main>
         <Hero ready={state === "ready"} s={s} />
-        {s && (<><Staircase s={s} /><How s={s} /><Bench s={s} /><Load s={s} /><Errors s={s} /><LLM s={s} /></>)}
+        {s && (<><Staircase s={s} /><How s={s} /><Quant s={s} /><Bench s={s} /><Load s={s} /><Errors s={s} /><LLM s={s} /></>)}
         {!s && state !== "down" && <div className="py-32 text-center text-muted">Loading the measurements…</div>}
       </main>
       <Footer s={s} />

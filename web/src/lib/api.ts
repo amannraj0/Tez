@@ -4,7 +4,7 @@ export type Classify = { label: Label; confidence: number; scores: Scores; laten
 export type Explain = { label: Label; confidence: number; scores: Scores; words: { word: string; importance: number; pushes: Label }[]; tokens: string[]; latency_ms: number; sentences_scored: number };
 export type Quality = { macro_f1: number; accuracy: number; f1_per_class: Scores; confusion: number[][]; n: number };
 export type Lat = { p50_ms: number; p95_ms: number; p99_ms: number; mean_ms: number; n: number };
-export type Variant = { name: string; label: string; stage: string; model: string; kind: string; int8?: boolean; size_mb: number; quality: Quality;
+export type Variant = { batch_consistency?: { label_agreement: number; max_abs_prob_diff: number; n: number }; name: string; label: string; stage: string; model: string; kind: string; int8?: boolean; size_mb: number; quality: Quality;
   latency_1_thread: Lat; latency_all_cores: Lat; throughput_1_thread: number; throughput_all_cores: number; speedup_vs_first_1_thread: number; speedup_vs_first_all_cores: number; size_vs_first: number };
 export type Student = { name: string; layers: number[]; n_layers: number; alpha: number; train_seconds: number; params: { total: number; trainable: number };
   vocab: { teacher_vocab: number; student_vocab: number; from_data: number; single_chars: number; kept_share: number; test_tokenization_identical: number }; test: Quality; best_val_macro_f1: number };
@@ -22,6 +22,7 @@ export type Summary = {
   benchmark: { machine: Record<string, string | number>; settings: { warmup: number; requests: number; threads: number[]; throughput_batch: number; test_rows: number }; variants: Variant[] };
   errors: Errors; production: { variant: string; model: string; rule: string; macro_f1: number; teacher_macro_f1: number; size_mb: number; speedup_1_thread: number; speedup_all_cores: number; size_reduction: number; teacher_base: string };
   onnx_ops: Record<string, Record<string, Record<string, number>>>;
+  quant_study: { split: string; rows: number; models: Record<string, Record<string, { macro_f1: number; p50_ms_1_thread: number; size_mb: number } | Record<string, number>>> } | null;
   loadtest: { tool: string; runs: LoadRun[]; throughput_gain: number; p99_change: number } | null;
 };
 
