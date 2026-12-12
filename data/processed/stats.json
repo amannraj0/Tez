@@ -1,0 +1,69 @@
+{
+  "sources": {
+    "sentimix": {
+      "url": "https://zenodo.org/records/3974927/files/Semeval_2020_task9_data.zip?download=1",
+      "md5": "4d93553c213b3a966b6d55b7a7c03be7",
+      "file": "Semeval_2020_task9_data.zip",
+      "licence": "CC BY 4.0",
+      "citation": "Patwa et al., SemEval-2020 Task 9: Overview of Sentiment Analysis of Code-Mixed Tweets, SemEval 2020"
+    },
+    "indicsentiment": {
+      "url": "https://huggingface.co/datasets/ai4bharat/IndicSentiment/resolve/main/data/{split}/hi.json",
+      "licence": "CC0 1.0",
+      "citation": "Doddapaneni et al., Towards Leaving No Indic Language Behind (IndicXTREME), ACL 2023"
+    }
+  },
+  "splits": {
+    "train": {
+      "rows": 14703,
+      "labels": {
+        "positive": 4991,
+        "neutral": 5237,
+        "negative": 4475
+      },
+      "sources": {
+        "sentimix": 13898,
+        "indicsentiment": 805
+      },
+      "scripts": {
+        "latin": 13880,
+        "devanagari": 805,
+        "mixed": 18
+      }
+    },
+    "val": {
+      "rows": 3119,
+      "labels": {
+        "positive": 1056,
+        "neutral": 1108,
+        "negative": 955
+      },
+      "sources": {
+        "sentimix": 2946,
+        "indicsentiment": 173
+      },
+      "scripts": {
+        "latin": 2943,
+        "devanagari": 173,
+        "mixed": 3
+      }
+    },
+    "test": {
+      "rows": 3112,
+      "labels": {
+        "neutral": 1085,
+        "positive": 1059,
+        "negative": 968
+      },
+      "sources": {
+        "sentimix": 2938,
+        "indicsentiment": 174
+      },
+      "scripts": {
+        "latin": 2936,
+        "devanagari": 174,
+        "mixed": 2
+      }
+    }
+  }
+}
