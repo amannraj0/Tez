@@ -25,7 +25,7 @@ export function Hero({ ready, s }: { ready: boolean; s: Summary | null }) {
           </motion.p>
           {p && (
             <motion.dl initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }} className="mt-9 grid max-w-[560px] grid-cols-3 gap-5 border-t border-line pt-6">
-              <div><dd className="num text-[36px]">{speed}×</dd><dt className="text-[14px] text-muted">faster per sentence</dt></div>
+              <div><dd className="num text-[36px]">{speed}×</dd><dt className="text-[14px] text-muted">faster on 1 thread ({p?.speedup_all_cores}× on 4)</dt></div>
               <div><dd className="num text-[36px]">{Math.round(p.size_reduction)}×</dd><dt className="text-[14px] text-muted">smaller ({p.size_mb >= 10 ? Math.round(p.size_mb) : p.size_mb.toFixed(1)} MB)</dt></div>
               <div><dd className="num text-[36px]">{(p.macro_f1 - p.teacher_macro_f1 >= 0 ? "+" : "") + ((p.macro_f1 - p.teacher_macro_f1) * 100).toFixed(1)}</dd><dt className="text-[14px] text-muted">macro-F1 points vs the teacher</dt></div>
             </motion.dl>

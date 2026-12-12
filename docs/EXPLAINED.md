@@ -82,9 +82,15 @@ To prove step 3 matters, we also train the same small student on labels only and
 ## Part 6: Making it faster: ONNX and INT8
 
 - **ONNX** is a standard file format for models. **ONNX Runtime** runs it with optimisations: for example, it merges many small steps of the attention calculation into one fast step (*operator fusion*).
-- **INT8 quantisation** stores each weight as an 8-bit whole number instead of a 32-bit decimal. The file becomes about 4× smaller and the CPU does the maths faster, with very little loss of accuracy.
+- **INT8 quantisation** stores each weight as an 8-bit whole number instead of a 32-bit decimal. The file becomes about 4× smaller and the CPU does the maths faster.
 
-**Where this lives:** [`src/tez/export.py`](../src/tez/export.py)
+**The catch, and what we did about it.** Quantising *every* layer cost 4 to 7 macro-F1 points (the 6-layer student fell from 0.699 to 0.656).
+8-bit numbers only have 256 possible values, so each layer's numbers are squeezed onto one scale. In one kind of layer, the *feed-forward output*, a handful of values are
+huge ("outliers"); the scale has to stretch to fit them and every ordinary value loses precision.
+We tried seven settings on the **validation** set (never the test set, so the final score stays honest) and found that keeping only those feed-forward output layers
+in 32-bit gets almost all of the accuracy back (0.697) while the model is still 5× faster and 9× smaller than the teacher.
+
+**Where this lives:** [`src/tez/export.py`](../src/tez/export.py), the study in [`src/tez/quant_study.py`](../src/tez/quant_study.py) → [`results/quant_study.json`](../results/quant_study.json)
 
 ---
 
@@ -106,8 +112,9 @@ Speed numbers are easy to fake by accident. The benchmark follows simple rules:
 
 The production model runs behind a small web API (**FastAPI**). Send it text, get back the label and the scores.
 
-Under load, it uses **dynamic batching**: requests that arrive within 4 milliseconds of each other are scored together in one model call, which is much more efficient for the CPU.
-A **load test** (Locust) sends many users at once and compares batching on and off.
+Under load, it uses **dynamic batching**: requests that arrive within 4 milliseconds of each other are scored together in one model call. Inside each batch, sentences are sorted
+by length so short ones are not padded to the longest one (without this, batching was actually *slower*).
+A **load test** (Locust, 64 users, 2 CPUs) compares batching on and off: with batching the service handled 166 requests per second instead of 143.
 
 The API container has no PyTorch at all: only ONNX Runtime and a fast tokenizer, which keeps it small enough for a free server.
 

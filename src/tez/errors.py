@@ -22,6 +22,24 @@ from .modeling import metrics, save_json
 EMOJI = re.compile("[\U0001f300-\U0001faff☀-➿]")
 # words never shown on the website, even inside an error example
 _BLOCK = {
+    "allah",
+    "ram",
+    "modi",
+    "modiji",
+    "pm",
+    "bjp",
+    "congress",
+    "rahul",
+    "guru",
+    "satguru",
+    "god",
+    "jesus",
+    "bhagwan",
+    "mandir",
+    "masjid",
+    "imaan",
+    "hindu",
+    "muslim",
     "bc",
     "mc",
     "bsdk",
@@ -59,13 +77,7 @@ _BLOCK = {
     "terrorist",
     "jihadi",
     "pakistani",
-    "muslim",
-    "hindu",
-    "modi",
-    "rahul",
     "kejriwal",
-    "bjp",
-    "congress",
     "pappu",
     "chowkidar",
     "andhbhakt",
@@ -77,7 +89,7 @@ _BLOCK = {
 
 def displayable(text: str) -> bool:
     words = set(re.findall(r"[a-z]+", text.lower()))
-    return not (words & _BLOCK) and len(text) < 220 and text.count("@user") <= 2
+    return not (words & _BLOCK) and len(text) < 220 and text.count("@user") <= 2 and not re.search(r"\d{7,}", text)
 
 
 def bucket_cmi(c: float) -> str:

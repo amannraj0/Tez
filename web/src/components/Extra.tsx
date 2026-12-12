@@ -14,9 +14,12 @@ export function Load({ s }: { s: Summary }) {
   return (
     <section className="border-y border-line bg-card py-24">
       <div className="mx-auto grid max-w-[1220px] gap-10 px-5 sm:px-8 lg:grid-cols-[0.9fr_1.1fr]">
-        <Head kicker="Under load" title="Many users at once: batch them.">
+        <Head kicker="Under load" title={on.rps >= off.rps ? "Many users at once: batch them." : "Many users at once: batching measured, not assumed."}>
           {lt.tool} sends {on.users} users' requests as fast as possible for {on.seconds} s at a {on.cpus}-CPU container. With dynamic batching, requests that arrive within 4 ms are scored together in one model call
-          (on average {on.avg_batch ?? "–"} at a time).
+          (on average {on.avg_batch ?? "–"} at a time), sorted by length into small chunks so short sentences are not padded to the longest one.
+          {on.rps >= off.rps
+            ? ` Throughput goes up ${(on.rps / off.rps).toFixed(2)}×.`
+            : " On this small CPU, separate concurrent calls still win: each one already keeps the cores busy, so batching mostly adds waiting. The switch is one setting (TEZ_MAX_BATCH)."}
         </Head>
         <div className="space-y-6 self-center">
           {rows.map(([name, a, b, fmt, higher]) => {
@@ -133,7 +136,7 @@ export function Errors({ s }: { s: Summary }) {
           <div className="mt-6 rounded-3xl bg-night-2 p-6 ring-1 ring-night-line">
             <div className="mb-4 text-[15px] font-semibold">Its most confident mistakes <span className="font-normal text-haze">(offensive and political tweets are filtered from this list)</span></div>
             <ul className="grid gap-3 md:grid-cols-2">
-              {e.examples.slice(0, 8).map((x, i) => (
+              {e.examples.filter((x) => !SKIP.test(x.text)).slice(0, 8).map((x, i) => (
                 <li key={i} className="rounded-2xl bg-night p-4 text-[15px]">
                   <p className="leading-snug">"{x.text}"</p>
                   <p className="mt-2 text-[13px] text-haze">labelled <b className={C[x.gold]}>{x.gold}</b>, predicted <b className={C[x.predicted]}>{x.predicted}</b> ({Math.round(x.confidence * 100)}%) · {x.kind}</p>
@@ -146,6 +149,9 @@ export function Errors({ s }: { s: Summary }) {
     </section>
   );
 }
+
+// keep the showcase neutral: no religious or political figures, no phone numbers
+const SKIP = /\b(allah|ram|modi\w*|pm|bjp|congress|rahul|guru|satguru|god|jesus|bhagwan|mandir|masjid|imaan|hindu|muslim)\b|\d{7,}/i;
 
 export function Footer({ s }: { s: Summary | null }) {
   const stack = [["PyTorch + Transformers", "teacher and student training"], ["PEFT (LoRA)", "parameter-efficient fine-tuning"], ["MuRIL", "Google's Indian-language BERT"],
