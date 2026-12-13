@@ -33,7 +33,7 @@ jobs:
       - name: Smoke test
         if: steps.m.outputs.ok == 'true'
         run: |
-          docker run -d --name t -p 8000:8000 tez:ci
+          docker run -d --name tez-smoke -p 8000:8000 tez:ci
           for i in $(seq 60); do curl -fs localhost:8000/readyz && break; sleep 1; done
           curl -fs -X POST localhost:8000/v1/classify -H 'content-type: application/json' -d '{"text":"Yaar ye movie mast thi"}'
           curl -fs -X POST localhost:8000/v1/classify -H 'content-type: application/json' -d '{"text":"यह फ़ोन बहुत अच्छा है"}'
