@@ -2,7 +2,7 @@
 
 No machine-learning background needed. Read top to bottom in about 20 minutes. Each part ends with **"Where this lives"**, pointing to the file that does it.
 
-[← Back to the README](../README.md) · [Open the live demo](__LIVE__)
+[← Back to the README](../README.md) · [Open the live demo](https://tez-3t8r.onrender.com)
 
 ---
 

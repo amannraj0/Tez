@@ -6,12 +6,12 @@
 
 **Fine-tune a large Indian-language transformer, distil it into a small one, export to ONNX, quantise to INT8, and measure every step on the same machine.**
 
-[![Live demo](https://img.shields.io/badge/live_demo-open-f2a900?style=for-the-badge)](LIVE_URL)
+[![Live demo](https://img.shields.io/badge/live_demo-open-f2a900?style=for-the-badge)](https://tez-3t8r.onrender.com)
 [![CI](https://img.shields.io/github/actions/workflow/status/amannraj0/Tez/ci.yml?branch=main&label=CI&style=for-the-badge)](https://github.com/amannraj0/Tez/actions/workflows/ci.yml)
 [![Pipeline](https://img.shields.io/github/actions/workflow/status/amannraj0/Tez/pipeline.yml?branch=main&label=train%20%2B%20benchmark&style=for-the-badge)](https://github.com/amannraj0/Tez/actions/workflows/pipeline.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-16143a?style=for-the-badge)](LICENSE)
 
-[**Live demo**](LIVE_URL) · [API docs](LIVE_URL/docs) · [Explained from zero](docs/EXPLAINED.md) · [All results (JSON)](results/summary.json)
+[**Live demo**](https://tez-3t8r.onrender.com) · [API docs](https://tez-3t8r.onrender.com/docs) · [Explained from zero](docs/EXPLAINED.md) · [All results (JSON)](results/summary.json)
 
 </div>
 
@@ -233,7 +233,7 @@ The API lives in [`src/tez/serving/`](src/tez/serving). The production image con
 | `GET /docs` | OpenAPI docs |
 
 ```bash
-curl -s LIVE_URL/v1/classify -H 'content-type: application/json' -d '{"text":"yaar ye movie toh ekdum mast thi"}'
+curl -s https://tez-3t8r.onrender.com/v1/classify -H 'content-type: application/json' -d '{"text":"yaar ye movie toh ekdum mast thi"}'
 ```
 
 **Dynamic micro-batching** ([`batcher.py`](src/tez/serving/batcher.py)) works like this:
